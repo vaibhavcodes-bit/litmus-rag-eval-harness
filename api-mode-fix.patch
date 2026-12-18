@@ -1,0 +1,96 @@
+diff --git a/src/api/schemas.py b/src/api/schemas.py
+index dcf370e..73bdfd4 100644
+--- a/src/api/schemas.py
++++ b/src/api/schemas.py
+@@ -1,20 +1,26 @@
+-from typing import Any
++
++from typing import Any, Literal
+ 
+ from pydantic import BaseModel, Field
+ 
+ 
++RAGMode = Literal["v1", "v3", "v4", "v5", "v6", "v7"]
++
++
+ class AskRequest(BaseModel):
+     question: str = Field(
+         ...,
+         min_length=1,
+         description="Question to ask the RAG system.",
+     )
++
+     k: int = Field(
+         default=4,
+         ge=1,
+         description="Number of documents to retrieve.",
+     )
+-    mode: str = Field(
++
++    mode: RAGMode = Field(
+         default="v1",
+         description="RAG pipeline mode.",
+     )
+@@ -34,4 +40,4 @@ class AskResponse(BaseModel):
+ class EvalResponse(BaseModel):
+     version: str
+     summary: dict[str, Any]
+-    questions: list[dict[str, Any]]
+\ No newline at end of file
++    questions: list[dict[str, Any]]
+diff --git a/tests/api/test_main.py b/tests/api/test_main.py
+index 0fefcc9..1967de9 100644
+--- a/tests/api/test_main.py
++++ b/tests/api/test_main.py
+@@ -39,4 +39,49 @@ def test_ask_v3():
+     )
+ 
+     assert "self-assessment" in combined_sources
+-    assert "career goals" in combined_sources
+\ No newline at end of file
++    assert "career goals" in combined_sources
++    
++def test_ask_invalid_mode_returns_422():
++    response = client.post(
++        "/ask",
++        json={
++            "question": "What is RAG?",
++            "k": 4,
++            "mode": "v9",
++        },
++    )
++
++    assert response.status_code == 422
++
++
++def test_ask_invalid_mode_does_not_call_pipeline(monkeypatch):
++    def should_not_be_called(**kwargs):
++        raise AssertionError(
++            "Pipeline should not execute for invalid mode"
++        )
++
++    monkeypatch.setattr(
++        "src.api.main.answer_question",
++        should_not_be_called,
++    )
++
++    response = client.post(
++        "/ask",
++        json={
++            "question": "What is RAG?",
++            "k": 4,
++            "mode": "invalid",
++        },
++    )
++
++    assert response.status_code == 422
++
++
++def test_ask_default_mode_is_v1():
++    from src.api.schemas import AskRequest
++
++    request = AskRequest(
++        question="What is RAG?"
++    )
++
++    assert request.mode == "v1"

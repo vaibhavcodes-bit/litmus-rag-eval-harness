@@ -41,6 +41,7 @@ def test_ask_v3():
     assert "self-assessment" in combined_sources
     assert "career goals" in combined_sources
     
+
 def test_ask_invalid_mode_returns_422():
     response = client.post(
         "/ask",
@@ -80,8 +81,6 @@ def test_ask_invalid_mode_does_not_call_pipeline(monkeypatch):
 def test_ask_default_mode_is_v1():
     from src.api.schemas import AskRequest
 
-    request = AskRequest(
-        question="What is RAG?"
-    )
+    request = AskRequest(question="What is RAG?")
 
     assert request.mode == "v1"

@@ -13,13 +13,11 @@ class AskRequest(BaseModel):
         min_length=1,
         description="Question to ask the RAG system.",
     )
-
     k: int = Field(
         default=4,
         ge=1,
         description="Number of documents to retrieve.",
     )
-
     mode: RAGMode = Field(
         default="v1",
         description="RAG pipeline mode.",
