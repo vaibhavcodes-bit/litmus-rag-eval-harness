@@ -1,0 +1,22 @@
+
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated ChromaDB database
+data/processed/chroma/
+
+# Generated evaluation results
+eval/results/
+
+# Temporary / backup files
+eval/*_backup.py
+eval/*_before_*.py
+
+# Local generated SQLite database
+data/structured/jobs.db
+t
